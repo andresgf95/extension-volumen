@@ -124,7 +124,7 @@ https://andresgf95.github.io/extension-volumen/
 
 ## Distribución y métricas
 
-- **Pagos**: «Por 0 €» para esta versión. La monetización (Fader Pro) llega en la fase siguiente; cuando se active, cambiar a «Contiene compras en la aplicación».
+- **Pagos**: v2.0.0 se envió como «Por 0 €». Para la **v2.1.0** (Fader Pro) hay que marcar «Contiene compras en la aplicación» y configurar `EXTPAY_ID` antes de enviar; de lo contrario el botón «Ver planes» no abre nada.
 - **Visibilidad**: Público.
 - **Regiones**: Todas (clave para el plan de localización: es, en y próximos pt-BR/hi/id).
 - **Google Analytics**: mantener activado para medir impresiones → instalaciones. Es analítica de la ficha, no de la extensión; no contradice la política de privacidad.

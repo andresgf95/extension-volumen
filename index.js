@@ -5,6 +5,21 @@ const statusMessage = document.getElementById('statusMessage');
 const siteHost = document.getElementById('siteHost');
 const siteState = document.getElementById('siteState');
 const pinButton = document.getElementById('pinButton');
+const planStatus = document.getElementById('planStatus');
+const proSection = document.getElementById('proSection');
+const proButton = document.getElementById('proButton');
+const advanced = document.getElementById('advanced');
+const limiterToggle = document.getElementById('limiterToggle');
+const eqSliders = {
+    low: document.getElementById('eqLow'),
+    mid: document.getElementById('eqMid'),
+    high: document.getElementById('eqHigh')
+};
+const eqOutputs = {
+    low: document.getElementById('eqLowOut'),
+    mid: document.getElementById('eqMidOut'),
+    high: document.getElementById('eqHighOut')
+};
 const presetButtons = [...document.querySelectorAll('.preset')];
 const onboarding = document.getElementById('onboarding');
 const onbStep = document.getElementById('onbStep');
@@ -15,11 +30,15 @@ const onbSkip = document.getElementById('onbSkip');
 
 const APPLY_DEBOUNCE_MS = 120;
 const TAB_VOLUMES_KEY = 'tabVolumes';
+const FREE_MAX_GAIN = 300;
+const FREE_MAX_SITES = 3;
 
 let tabId = null;
 let origin = null;
 let currentGain = 100;
 let siteConfigured = false;
+let siteCount = 0;
+let isPro = false;
 let applyTimeoutId = null;
 let lastStatusKey = '';
 let onboardingStep = 1;
@@ -29,7 +48,7 @@ function t(key, values = {}) {
     try {
         message = chrome.i18n.getMessage(key) || key;
     } catch (error) {
-        // Fuera de una extensión (vista previa) usamos la clave como texto.
+        // Vista previa fuera de la extensión.
     }
     for (const [name, value] of Object.entries(values)) {
         message = message.replaceAll(`{${name}}`, String(value));
@@ -47,16 +66,56 @@ function track(event) {
     chrome.runtime.sendMessage({ type: 'fader:track', event }).catch(() => {});
 }
 
+function syncRangeUI(element) {
+    element.style.setProperty('--control-value', element.value);
+    element.style.setProperty('--attr-min', element.min);
+    element.style.setProperty('--attr-max', element.max);
+}
+
 function updateValueUI(value) {
     currentGain = value;
     output.textContent = `${value}%`;
     slider.setAttribute('aria-valuetext', t('valueText', { value }));
-    slider.style.setProperty('--control-value', value);
-    slider.style.setProperty('--attr-min', slider.min);
-    slider.style.setProperty('--attr-max', slider.max);
+    syncRangeUI(slider);
     presetButtons.forEach((button) => {
         button.setAttribute('aria-pressed', String(Number(button.dataset.gain) === value));
     });
+}
+
+function readSettingsUI() {
+    return {
+        limiter: limiterToggle.checked,
+        eq: {
+            low: Number(eqSliders.low.value),
+            mid: Number(eqSliders.mid.value),
+            high: Number(eqSliders.high.value)
+        }
+    };
+}
+
+function loadSettingsUI(settings = {}) {
+    limiterToggle.checked = !!settings.limiter;
+    for (const band of ['low', 'mid', 'high']) {
+        const value = settings.eq?.[band] ?? 0;
+        eqSliders[band].value = value;
+        eqOutputs[band].textContent = t('dbText', { value });
+        syncRangeUI(eqSliders[band]);
+    }
+}
+
+function applyProUI() {
+    slider.max = String(isPro ? 600 : FREE_MAX_GAIN);
+    if (!isPro && currentGain > FREE_MAX_GAIN) {
+        slider.value = FREE_MAX_GAIN;
+        updateValueUI(FREE_MAX_GAIN);
+    }
+    syncRangeUI(slider);
+
+    advanced.hidden = !isPro;
+    proSection.hidden = isPro;
+    proButton.textContent = t(isPro ? 'managePlan' : 'proButton');
+    planStatus.hidden = false;
+    planStatus.textContent = t(isPro ? 'proActive' : 'freeLimit');
 }
 
 function setStatus(text, tone, icon = '') {
@@ -99,12 +158,12 @@ function renderStatus(result) {
     } else if (state === 'suspended') {
         setStatus(t('suspended'), 'warn', '!');
         setSiteState(t('statePaused'), 'warn');
-    } else if (result.gain === 0) {
+    } else if (currentGain === 0) {
         setStatus('', 'neutral');
         setSiteState(t('stateMuted'), 'warn');
     } else {
         setStatus('', 'neutral');
-        setSiteState(result.gain > 100 ? t('stateBoosted') : t('stateOk'), 'ok');
+        setSiteState(currentGain > 100 ? t('stateBoosted') : t('stateOk'), 'ok');
     }
 }
 
@@ -113,6 +172,9 @@ function disableControls() {
     resetButton.disabled = true;
     presetButtons.forEach((button) => { button.disabled = true; });
     pinButton.disabled = true;
+    limiterToggle.disabled = true;
+    Object.values(eqSliders).forEach((element) => { element.disabled = true; });
+    proButton.disabled = true;
 }
 
 function isScriptableUrl(url) {
@@ -131,14 +193,14 @@ function updatePinUI() {
     pinButton.disabled = !origin;
 }
 
-async function persist(value) {
+async function persist(value, settings) {
     const data = await chrome.storage.session.get(TAB_VOLUMES_KEY);
     const tabVolumes = data[TAB_VOLUMES_KEY] || {};
     tabVolumes[String(tabId)] = value;
     await chrome.storage.session.set({ [TAB_VOLUMES_KEY]: tabVolumes });
 
     const syncData = await chrome.storage.sync.get('sites');
-    const update = { currentVolume: value };
+    const update = { currentVolume: value, settings };
     if (siteConfigured && origin) {
         const sites = syncData.sites || {};
         sites[origin] = { gain: value };
@@ -163,17 +225,26 @@ async function sendToContent(message) {
     }
 }
 
-async function applyGain(value) {
-    const result = await sendToContent({ type: 'fader:set', value });
+async function applySettingsToEngine() {
+    const settings = { gain: currentGain, ...readSettingsUI() };
+    const result = await sendToContent({ type: 'fader:setSettings', settings });
     renderStatus(result);
     if (!result) return;
 
     try {
-        await persist(value);
+        await persist(currentGain, settings);
         track('boost_applied');
     } catch (error) {
         console.warn('Fader: no se pudo guardar el volumen', error);
     }
+}
+
+function scheduleApply() {
+    if (applyTimeoutId) clearTimeout(applyTimeoutId);
+    applyTimeoutId = setTimeout(() => {
+        applyTimeoutId = null;
+        applySettingsToEngine();
+    }, APPLY_DEBOUNCE_MS);
 }
 
 function renderOnboarding() {
@@ -204,8 +275,18 @@ async function maybeShowOnboarding() {
     renderOnboarding();
 }
 
+async function loadLicense() {
+    try {
+        const response = await chrome.runtime.sendMessage({ type: 'fader:isPro' });
+        isPro = !!(response && response.isPro);
+    } catch (error) {
+        isPro = false;
+    }
+}
+
 async function init() {
     applyI18n();
+    await loadLicense();
 
     const [tab] = await chrome.tabs.query({ active: true, lastFocusedWindow: true });
     if (!tab || tab.id === undefined) {
@@ -233,13 +314,16 @@ async function init() {
     }
 
     let value = 100;
+    let settings = { limiter: false, eq: { low: 0, mid: 0, high: 0 } };
     try {
         const [sessionData, syncData] = await Promise.all([
             chrome.storage.session.get(TAB_VOLUMES_KEY),
-            chrome.storage.sync.get(['currentVolume', 'sites'])
+            chrome.storage.sync.get(['currentVolume', 'sites', 'settings'])
         ]);
         const sites = syncData.sites || {};
+        siteCount = Object.keys(sites).length;
         siteConfigured = !!(origin && sites[origin]);
+        settings = syncData.settings || settings;
         const tabVolumes = sessionData[TAB_VOLUMES_KEY] || {};
         const storedTab = tabVolumes[String(tabId)];
 
@@ -253,6 +337,8 @@ async function init() {
     } catch (error) {
         console.warn('Fader: no se pudo leer el volumen guardado', error);
     }
+
+    if (!isPro) value = Math.min(value, FREE_MAX_GAIN);
 
     try {
         await chrome.scripting.executeScript({
@@ -269,20 +355,17 @@ async function init() {
 
     slider.value = value;
     updateValueUI(value);
+    loadSettingsUI(settings);
+    applyProUI();
     updatePinUI();
-    renderStatus(await sendToContent({ type: 'fader:set', value }));
+    renderStatus(await sendToContent({ type: 'fader:setSettings', settings: { ...settings, gain: value } }));
     track('popup_open');
     await maybeShowOnboarding();
 }
 
 slider.addEventListener('input', (event) => {
-    const value = Number(event.target.value);
-    updateValueUI(value);
-    if (applyTimeoutId) clearTimeout(applyTimeoutId);
-    applyTimeoutId = setTimeout(() => {
-        applyTimeoutId = null;
-        applyGain(value);
-    }, APPLY_DEBOUNCE_MS);
+    updateValueUI(Number(event.target.value));
+    scheduleApply();
 });
 
 resetButton.addEventListener('click', () => {
@@ -292,27 +375,37 @@ resetButton.addEventListener('click', () => {
     }
     slider.value = 100;
     updateValueUI(100);
-    applyGain(100);
+    applySettingsToEngine();
 });
 
 presetButtons.forEach((button) => {
     button.addEventListener('click', () => {
-        const value = Number(button.dataset.gain);
+        const value = Math.min(Number(button.dataset.gain), isPro ? 600 : FREE_MAX_GAIN);
         if (applyTimeoutId) {
             clearTimeout(applyTimeoutId);
             applyTimeoutId = null;
         }
         slider.value = value;
         updateValueUI(value);
-        applyGain(value);
+        applySettingsToEngine();
     });
 });
+
+limiterToggle.addEventListener('change', scheduleApply);
+for (const element of Object.values(eqSliders)) {
+    element.addEventListener('input', () => {
+        eqOutputs[element.id.replace('eq', '').toLowerCase()].textContent = t('dbText', { value: element.value });
+        syncRangeUI(element);
+        scheduleApply();
+    });
+}
 
 pinButton.addEventListener('click', async () => {
     if (!origin) return;
 
     if (siteConfigured) {
         siteConfigured = false;
+        siteCount = Math.max(0, siteCount - 1);
         try {
             const data = await chrome.storage.sync.get('sites');
             const sites = data.sites || {};
@@ -326,8 +419,12 @@ pinButton.addEventListener('click', async () => {
         return;
     }
 
-    // chrome.permissions.request debe llamarse dentro del gesto del clic,
-    // antes de cualquier await.
+    if (!isPro && siteCount >= FREE_MAX_SITES) {
+        setStatus(t('sitesLimit'), 'warn', '!');
+        return;
+    }
+
+    // Permiso opcional: la llamada va primero, dentro del gesto del clic.
     let granted = false;
     try {
         granted = await chrome.permissions.request({ origins: [`${origin}/*`] });
@@ -340,6 +437,7 @@ pinButton.addEventListener('click', async () => {
     }
 
     siteConfigured = true;
+    siteCount += 1;
     try {
         const data = await chrome.storage.sync.get('sites');
         const sites = data.sites || {};
@@ -352,6 +450,11 @@ pinButton.addEventListener('click', async () => {
         console.warn('Fader: no se pudo guardar el sitio', error);
         setStatus(t('rememberFailed'), 'error', '×');
     }
+});
+
+proButton.addEventListener('click', async () => {
+    const opened = await chrome.runtime.sendMessage({ type: 'fader:openPayment' }).catch(() => false);
+    if (!opened) setStatus(t('proNeeded'), 'warn', '!');
 });
 
 onbNext.addEventListener('click', () => {

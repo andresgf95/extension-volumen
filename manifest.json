@@ -1,7 +1,7 @@
 {
   "manifest_version": 3,
   "name": "Fader — Volume Booster",
-  "version": "2.0.0",
+  "version": "2.1.0",
   "description": "Sube o baja el volumen de la pestaña actual y recuerda tu nivel en cada sitio.",
   "default_locale": "es",
   "minimum_chrome_version": "116",

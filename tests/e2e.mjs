@@ -114,17 +114,35 @@ try {
         const lowered = await chrome.tabs.sendMessage(tab.id, { type: 'fader:set', value: 40 });
         const muted = await chrome.tabs.sendMessage(tab.id, { type: 'fader:toggle' });
         const restored = await chrome.tabs.sendMessage(tab.id, { type: 'fader:toggle' });
-        return { tabUrl: tab.url, initial, boosted, lowered, muted, restored };
+        const proOn = await chrome.tabs.sendMessage(tab.id, {
+            type: 'fader:setSettings',
+            settings: { gain: 180, limiter: true, eq: { low: 6, mid: 0, high: -3 } }
+        });
+        const proOff = await chrome.tabs.sendMessage(tab.id, {
+            type: 'fader:setSettings',
+            settings: { gain: 180, limiter: false, eq: { low: 0, mid: 0, high: 0 } }
+        });
+        return { tabUrl: tab.url, initial, boosted, lowered, muted, restored, proOn, proOff };
     });
 
     console.log('Estado:', JSON.stringify(result, null, 2));
     check(result.tabUrl?.startsWith('http://127.0.0.1'), 'la pestaña activa es la página de prueba');
     check(result.initial.state === 'ready', 'detecta el audio y queda en estado ready');
     check(result.initial.mediaCount === 1, 'conecta exactamente un elemento de audio');
-    check(result.boosted.gain === 250 && result.boosted.state === 'ready', 'aplica 250 % sin perder el estado');
-    check(result.lowered.gain === 40, 'permite bajar el volumen por debajo de 100 %');
-    check(result.muted.gain === 0, 'el atajo de silencio lleva el volumen a 0 %');
-    check(result.restored.gain === 40, 'el atajo restaura el volumen anterior');
+    check(result.boosted.settings.gain === 250 && result.boosted.state === 'ready', 'aplica 250 % sin perder el estado');
+    check(result.lowered.settings.gain === 40, 'permite bajar el volumen por debajo de 100 %');
+    check(result.muted.settings.gain === 0, 'el atajo de silencio lleva el volumen a 0 %');
+    check(result.restored.settings.gain === 40, 'el atajo restaura el volumen anterior');
+    check(
+        result.proOn.settings.limiter === true && result.proOn.limiterActive === true
+            && result.proOn.settings.eq.low === 6 && result.proOn.settings.eq.high === -3,
+        'activa limitador y ecualizador con los valores pedidos'
+    );
+    check(
+        result.proOff.settings.limiter === false && result.proOff.limiterActive === false
+            && result.proOff.settings.eq.low === 0,
+        'desactiva el limitador y restablece el ecualizador'
+    );
 
     const blockedPage = await context.newPage();
     await blockedPage.goto(`http://127.0.0.1:${port}/cross`);

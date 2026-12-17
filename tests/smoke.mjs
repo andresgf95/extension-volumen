@@ -13,6 +13,7 @@ function check(condition, message) {
 const manifest = JSON.parse(read('manifest.json'));
 check(manifest.manifest_version === 3, 'manifest_version debe ser 3');
 check(manifest.name === 'Fader — Volume Booster', 'El nombre debe ser Fader — Volume Booster');
+check(manifest.version === '2.1.0', 'La versión debe ser 2.1.0');
 check(manifest.default_locale === 'es', 'Falta default_locale');
 check(
     manifest.permissions?.includes('activeTab') && manifest.permissions?.includes('scripting'),
@@ -31,6 +32,8 @@ for (const path of Object.values(manifest.icons || {})) {
 for (const path of Object.values(manifest.action?.default_icon || {})) {
     check(existsSync(join(root, path)), `Falta el icono de acción: ${path}`);
 }
+check(existsSync(join(root, 'vendor/ExtPay.js')), 'Falta la librería local de ExtensionPay');
+check(existsSync(join(root, 'vendor/LICENSE.ExtPay')), 'Falta la licencia de ExtensionPay');
 
 const html = read('index.html');
 const css = read('styles.css');
@@ -64,6 +67,12 @@ check(contentJs.includes("return 'cors'"), 'Falta la detección de audio cross-o
 check(contentJs.includes("return 'drm'"), 'Falta la detección de audio protegido');
 check(contentJs.includes('MutationObserver'), 'Falta la detección de media nueva');
 check(contentJs.includes('audioContext.resume()'), 'Falta reanudar el AudioContext');
+check(contentJs.includes('createDynamicsCompressor'), 'Falta el limitador');
+check(contentJs.includes('createBiquadFilter'), 'Falta el ecualizador');
+check(contentJs.includes('createWaveShaper'), 'Falta el soft clip');
+check(popupJs.includes('fader:isPro'), 'El popup no consulta la licencia');
+check(html.includes('role="switch"'), 'Falta el interruptor accesible del limitador');
+check(backgroundJs.includes('importScripts(\'vendor/ExtPay.js\')'), 'El service worker no carga ExtPay');
 
 const es = JSON.parse(read('_locales/es/messages.json'));
 const en = JSON.parse(read('_locales/en/messages.json'));

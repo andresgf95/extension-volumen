@@ -12,6 +12,7 @@ rm -f "$OUT"
 cp manifest.json index.html styles.css index.js content.js background.js "$TMP"/
 cp -R icons "$TMP"/
 cp -R _locales "$TMP"/
+cp -R vendor "$TMP"/
 
 (cd "$TMP" && zip -qr "$OLDPWD/$OUT" .)
 

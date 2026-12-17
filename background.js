@@ -1,5 +1,42 @@
+importScripts('vendor/ExtPay.js');
+
 const TAB_VOLUMES_KEY = 'tabVolumes';
 const DIAGNOSTICS_KEY = 'diagnostics';
+
+// Sustituir por el ID del extension registrado en ExtensionPay antes de cobrar.
+// Mientras sea el valor de ejemplo, la extensión funciona 100 % en modo gratuito
+// y no hace ninguna petición de red al servicio de pagos.
+const EXTPAY_ID = 'fader-volume-booster';
+const EXTPAY_ENABLED = EXTPAY_ID !== 'fader-volume-booster' && typeof ExtPay === 'function';
+if (EXTPAY_ENABLED) {
+    ExtPay(EXTPAY_ID).startBackground();
+}
+
+async function isPro() {
+    if (!EXTPAY_ENABLED) return false;
+    try {
+        const { proStatus } = await chrome.storage.session.get('proStatus');
+        if (proStatus && Date.now() - proStatus.at < 5 * 60 * 1000) return !!proStatus.paid;
+        const user = await ExtPay(EXTPAY_ID).getUser();
+        const paid = !!user.paid;
+        await chrome.storage.session.set({ proStatus: { paid, at: Date.now() } });
+        return paid;
+    } catch (error) {
+        console.warn('Fader: no se pudo comprobar la licencia', error);
+        return false;
+    }
+}
+
+async function openPaymentPage() {
+    if (!EXTPAY_ENABLED) return false;
+    try {
+        await ExtPay(EXTPAY_ID).openPaymentPage();
+        return true;
+    } catch (error) {
+        console.warn('Fader: no se pudo abrir la página de pago', error);
+        return false;
+    }
+}
 
 function siteScriptId(origin) {
     let hash = 0;
@@ -93,7 +130,7 @@ async function getInitialGain(sender) {
     try {
         const [sessionData, syncData] = await Promise.all([
             chrome.storage.session.get(TAB_VOLUMES_KEY),
-            chrome.storage.sync.get(['currentVolume', 'sites'])
+            chrome.storage.sync.get(['currentVolume', 'sites', 'settings'])
         ]);
         const tabVolumes = sessionData[TAB_VOLUMES_KEY] || {};
         const sites = syncData.sites || {};
@@ -113,7 +150,15 @@ async function getInitialGain(sender) {
         console.warn('Fader: no se pudo recuperar el nivel inicial', error);
     }
 
-    return { gain };
+    const { settings = {} } = await chrome.storage.sync.get('settings').catch(() => ({ settings: {} }));
+    return {
+        gain,
+        settings: {
+            gain,
+            limiter: !!settings.limiter,
+            eq: settings.eq || { low: 0, mid: 0, high: 0 }
+        }
+    };
 }
 
 chrome.tabs.onRemoved.addListener((tabId) => {
@@ -133,6 +178,15 @@ chrome.runtime.onMessage.addListener((message, sender) => {
             return registerSite(message.origin);
         case 'fader:unregister':
             return unregisterSite(message.origin);
+        case 'fader:isPro':
+            return (async () => ({ isPro: await isPro() }))();
+        case 'fader:openPayment':
+            return openPaymentPage();
+        case 'fader:refreshLicense':
+            return (async () => {
+                await chrome.storage.session.remove('proStatus');
+                return { isPro: await isPro() };
+            })();
         default:
             return undefined;
     }
@@ -140,6 +194,7 @@ chrome.runtime.onMessage.addListener((message, sender) => {
 
 chrome.runtime.onInstalled.addListener(() => {
     restoreSites();
+    chrome.storage.session.remove('proStatus').catch(() => {});
 });
 
 chrome.commands.onCommand.addListener(async (command) => {
@@ -154,8 +209,9 @@ chrome.commands.onCommand.addListener(async (command) => {
             files: ['content.js']
         });
         const result = await chrome.tabs.sendMessage(tab.id, { type: 'fader:toggle' });
-        if (result && Number.isFinite(result.gain)) {
-            await setTabVolume(tab.id, result.gain);
+        const gain = result?.settings?.gain ?? result?.gain;
+        if (Number.isFinite(gain)) {
+            await setTabVolume(tab.id, gain);
             await track('shortcut_used');
         }
     } catch (error) {

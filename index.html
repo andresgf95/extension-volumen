@@ -50,7 +50,37 @@
             </div>
         </section>
 
+        <section id="proSection" class="pro" hidden>
+            <div class="pro__head">
+                <strong data-i18n="proTitle">Fader Pro</strong>
+                <span id="proPrice" data-i18n="proPrice">$3,99 de pago único</span>
+            </div>
+            <p class="hint" data-i18n="proUpsell">Hasta 600 %, limitador y ecualizador de 3 bandas.</p>
+            <button id="proButton" class="button button--primary" type="button" data-i18n="proButton">Ver planes</button>
+        </section>
+
+        <section id="advanced" class="advanced" hidden>
+            <div class="advanced__row">
+                <label for="limiterToggle" data-i18n="limiterLabel">Limitador</label>
+                <input id="limiterToggle" type="checkbox" switch role="switch">
+            </div>
+            <p class="hint" data-i18n="limiterHint">Reduce la distorsión cuando subes mucho el volumen.</p>
+            <p class="presets__label" data-i18n="eqLabel">Ecualizador</p>
+            <div class="eq">
+                <label for="eqLow" data-i18n="eqLow">Graves</label>
+                <input type="range" id="eqLow" min="-12" max="12" step="1" value="0">
+                <output id="eqLowOut" for="eqLow">0 dB</output>
+                <label for="eqMid" data-i18n="eqMid">Medios</label>
+                <input type="range" id="eqMid" min="-12" max="12" step="1" value="0">
+                <output id="eqMidOut" for="eqMid">0 dB</output>
+                <label for="eqHigh" data-i18n="eqHigh">Agudos</label>
+                <input type="range" id="eqHigh" min="-12" max="12" step="1" value="0">
+                <output id="eqHighOut" for="eqHigh">0 dB</output>
+            </div>
+        </section>
+
         <button id="pinButton" class="pin" type="button" aria-pressed="false" data-i18n="remember">Recordar este sitio</button>
+        <p id="planStatus" class="hint" data-i18n="freeLimit" hidden>Gratis: hasta 300 % y 3 sitios recordados.</p>
 
         <p id="statusMessage" class="status" role="status" aria-live="polite"></p>
         <p class="hint" data-i18n="hint">Puedes bajar el volumen de una pestaña ruidosa o subirlo hasta 600 %.</p>

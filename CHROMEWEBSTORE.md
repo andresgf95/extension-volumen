@@ -106,7 +106,7 @@ Contenido en `docs/index.html`, verificado HTTP 200 con Pages activo desde `/doc
 
 ## Distribution
 
-**Payments**: `Por 0 €` en esta versión. Fader Pro (fase 2) requerirá cambiar a «Contiene compras en la aplicación».
+**Payments**: v2.0.0 se envió como `Por 0 €`. Para **v2.1.0** (Fader Pro) marcar `Contiene compras en la aplicación`. Requiere configurar `EXTPAY_ID` en `background.js` con el ID real de ExtensionPay; con el valor de ejemplo la extensión sigue siendo gratuita y el botón de planes no abre pago.
 **Visibility**: Público.
 **Regions**: Todas.
 
@@ -140,6 +140,7 @@ No se necesita cuenta de usuario ni acceso a servicios de terceros.
 
 | Version | Date | Changes | Status |
 |---------|------|---------|--------|
+| 2.1.0 | 2026-12-17 | Fader Pro: limitador con soft clip, ecualizador de 3 bandas, hasta 600 % y sitios ilimitados para licenciados; gratuito limitado a 300 % y 3 sitios; integración de licencias ExtensionPay. | Draft — requiere `EXTPAY_ID` |
 | 2.0.0 | 2026-12-17 | Rebranding a Fader; iconos nuevos; interfaz es/en; niveles rápidos; onboarding; volumen por sitio con permiso opcional; ficha y assets optimizados. | Draft |
 | 1.2.0 | 2026-12-17 | Interfaz rediseñada, rango 0–600 %, avisos de audio bloqueado, atajo Alt+M. | Draft (no enviada) |
 | 1.1.0 | 2026-04-14 | Persistencia por pestaña y limpieza al cerrar. | Published |
@@ -153,6 +154,12 @@ No se necesita cuenta de usuario ni acceso a servicios de terceros.
 | `youtube.com/watch?v=...` | OK: conecta el vídeo, estado `ready`, `AudioContext` en `running`. |
 | `youtube.com` portada | Sin vídeo en reproducción: «Esperando audio». Correcto. |
 | `open.spotify.com` / `netflix.com` | Sin elementos de audio sin sesión. Pendiente de prueba manual con reproducción y sesión iniciada: verificar que aparece «Este sitio protege el audio». |
+
+### Dependencia de pagos (v2.1.0)
+
+- Las funciones Pro se entregan con el código, pero el cobro está inactivo hasta sustituir `EXTPAY_ID` por el ID registrado en ExtensionPay.
+- Al activar el cobro, el formulario de uso de datos debe marcar **Información de identificación personal** (correo electrónico recogido por ExtensionPay/Stripe en el pago) y la política de privacidad ya incluye esta sección.
+- No se solicitan permisos nuevos mientras el ID sea el de ejemplo. Si ExtPay necesita acceso a `https://extensionpay.com/*`, añadirlo a `host_permissions` y justificarlo aquí antes de enviar.
 
 ### Known Issues / Limitations
 
