@@ -1,0 +1,54 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <meta name="color-scheme" content="light dark">
+    <title>Política de privacidad — Fader Volume Booster</title>
+    <style>
+        :root { color-scheme: light dark; --fg: light-dark(#1c2230, #e8eef8); --muted: light-dark(#566072, #a8b6cc); --accent: light-dark(#b0400c, #f08a4b); }
+        body { max-width: 46rem; margin: 3rem auto; padding: 0 1.25rem; color: var(--fg); font: 16px/1.65 system-ui, sans-serif; }
+        h1 { font-size: 2rem; letter-spacing: -.02em; }
+        h2 { font-size: 1.2rem; margin-top: 2rem; }
+        p, li { color: var(--muted); }
+        strong { color: var(--fg); }
+        code { background: light-dark(#eef1f6, #222b3a); padding: .1rem .3rem; border-radius: .25rem; }
+        footer { margin-top: 3rem; padding-top: 1rem; border-top: 1px solid var(--muted); font-size: .9rem; }
+    </style>
+</head>
+<body>
+    <h1>Política de privacidad</h1>
+    <p><strong>Fader — Volume Booster</strong> · Última actualización: 17 de diciembre de 2026</p>
+
+    <h2>Qué guarda la extensión</h2>
+    <ul>
+        <li><strong>Nivel de volumen:</strong> un único valor numérico con el último volumen usado.</li>
+        <li><strong>Sitios recordados:</strong> únicamente las direcciones de las webs que tú decides guardar al pulsar «Recordar este sitio». Se almacenan para aplicar tu nivel en futuras visitas.</li>
+        <li><strong>Contadores locales de fiabilidad:</strong> número de aperturas y de fallos (audio protegido, audio bloqueado). Viven solo en tu dispositivo y no contienen información personal.</li>
+    </ul>
+
+    <h2>Envío de datos fuera del dispositivo</h2>
+    <p>El volumen y los sitios recordados se guardan con <code>chrome.storage.sync</code>. Eso significa que se sincronizan a través de tu cuenta de Google para que estén disponibles en tus dispositivos. No se envían a ningún servidor propiedad de esta extensión.</p>
+    <p>Los contadores de fiabilidad se guardan con <code>chrome.storage.local</code> y <strong>nunca salen del dispositivo</strong>.</p>
+
+    <h2>Lo que NO hace Fader</h2>
+    <ul>
+        <li>No lee el contenido de las páginas que visitas.</li>
+        <li>No registra tu historial de navegación, salvo los sitios que guardas explícitamente.</li>
+        <li>No usa servicios de analítica ni herramientas de seguimiento.</li>
+        <li>No comparte datos con terceros ni los vende.</li>
+        <li>No cambia el volumen global de tu ordenador, solo el de la pestaña.</li>
+    </ul>
+
+    <h2>Permisos</h2>
+    <p><code>activeTab</code> y <code>scripting</code> se usan solo cuando pulsas el icono, para ajustar el audio de esa pestaña. Los permisos de sitio son <strong>opcionales</strong>: se piden únicamente al pulsar «Recordar este sitio» y se conceden solo para ese dominio. Puedes revocarlos en cualquier momento desde los ajustes de la extensión en Chrome.</p>
+
+    <h2>Eliminar tus datos</h2>
+    <p>Para borrar los sitios recordados, pulsa de nuevo «Recordar este sitio» en cada uno para desguardarlo. Al desinstalar la extensión, Chrome elimina los datos asociados a ella.</p>
+
+    <h2>Contacto</h2>
+    <p>Si tienes alguna pregunta sobre esta política, escríbeme a <a href="mailto:agonzalez.develop@gmail.com">agonzalez.develop@gmail.com</a> o abre una incidencia en <a href="https://github.com/andresgf95/extension-volumen/issues">GitHub</a>.</p>
+
+    <footer>Andrés González · <a href="https://github.com/andresgf95/extension-volumen">Fader — Volume Booster</a></footer>
+</body>
+</html>

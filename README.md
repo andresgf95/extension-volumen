@@ -1,11 +1,31 @@
-## ¿De qué va esto? 🤔
+## Fader — Volume Booster
 
-Alguna vez te has topado con un vídeo, podcast o canción en internet que suena bajo, incluso poniendo el volumen de tu ordenador y el del reproductor a tope?
+Extensión de Chrome que ajusta el volumen **de la pestaña actual**, sin tocar el volumen del sistema. Antes se llamaba Volume Amplifier.
 
-Esta pequeña extensión hace algo muy simple: te deja darle un *boost* al volumen del sonido **solo dentro de la pestaña** que estás viendo en tu navegador.
+### Qué hace
 
-La idea es que sea **muy fácil de usar**: clicas el icono 🔊, mueves una barrita (el slider), y ¡magia! 🪄 El sonido sube al nivel que necesitas. Todo con un look limpio y minimalista, sin complicaciones.
+- Sube el audio hasta **600 %** o lo baja hasta **0 %** para silenciar pestañas ruidosas.
+- Detecta vídeos y audios que aparecen después de abrir la pestaña (reproductores, sitios dinámicos).
+- Avisa cuando un sitio **protege el audio** o cuando el navegador **bloquea la amplificación** por venir de otro dominio, en vez de dejar el sonido en silencio.
+- Niveles rápidos (100/150/200/300 %) y atajo `Alt+M` para silenciar/restaurar.
+- **Recordar este sitio**: con tu permiso, Fader solicita acceso solo a esa web para aplicar tu nivel automáticamente en cada visita. Sin este permiso la extensión funciona igual, solo en la pestaña abierta.
+- Recuerda el último volumen usado y lo muestra en el icono.
+- Interfaz en **español e inglés**, temas claro/oscuro, soporte de teclado y lectores de pantalla.
 
-**¡Ojo! Un par de cosas importantes:**
-*   Esto solo cambia el volumen de la pestaña, **no** el volumen general de tu PC.
-*   Si te pasas mucho con el volumen, el sonido podría distorsionarse un poco (es normal). ¡Así que úsalo con cabeza y cuida tus oídos y altavoces! 😉
+### Cómo usarlo
+
+1. Abre un vídeo o audio en el navegador.
+2. Pulsa el icono de Fader.
+3. Mueve la barra o elige un nivel rápido. `100 %` es el volumen original.
+
+Si ves *"Este sitio protege el audio"*, el contenido usa DRM y el navegador no permite amplificarlo.
+
+### Desarrollo
+
+```bash
+npm test        # manifest, iconos, HTML/CSS, i18n y motor de audio
+npm run test:e2e # Chrome real: audio, estados y popup (requiere playwright install chromium)
+npm run build   # genera releases/volume-amplifier-v<versión>.zip
+```
+
+Fuentes principales: `index.js` (popup), `content.js` (motor de audio), `background.js` (estado, atajos y sitios), `_locales/` (textos). La ficha y los datos de publicación están en `CHROMEWEBSTORE.md`.

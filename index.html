@@ -2,25 +2,71 @@
 <html lang="es">
 <head>
     <meta charset="UTF-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Volume Amplifier</title>
+    <meta name="viewport" content="width=device-width">
+    <meta name="color-scheme" content="light dark">
+    <meta name="text-scale" content="scale">
+    <title>Fader — Volume Booster</title>
     <link rel="stylesheet" href="styles.css">
-    <link rel="icon" href="icons/favicon.ico" type="image/x-icon">
-    <link rel="manifest" href="manifest.json">
 </head>
 <body>
-    <div class="container">
-        <div class="header">
-            <h1>VOLUMEN</h1>
-             <button id="resetButton" title="Resetear a 100%">RESET</button>
-        </div>
-        <div class="slider-container">
-            <input type="range" id="volumeSlider" min="100" max="600" value="100" step="10">
-             <output id="volumeOutput" for="volumeSlider">100%</output>
-        </div>
-        <p class="warning">¡Cuidado! Volúmenes altos pueden distorsionar el audio o dañar tus altavoces/oídos.</p>
-        <p class="status" id="statusMessage"></p>
-    </div>
+    <main class="app">
+        <header class="app__header">
+            <div class="brand">
+                <span class="brand__mark" aria-hidden="true">
+                    <svg viewBox="0 0 64 64" width="20" height="20" fill="none">
+                        <path d="M16 16v7M26 16v7M36 16v7" stroke="currentColor" stroke-width="4" stroke-linecap="round"/>
+                        <rect x="12" y="32" width="40" height="5" rx="2.5" fill="currentColor"/>
+                        <circle cx="44" cy="34.5" r="8.5" fill="currentColor"/>
+                    </svg>
+                </span>
+                <h1 class="brand__name" data-i18n="appTitle">Fader</h1>
+            </div>
+            <button id="resetButton" class="button button--ghost" type="button" data-i18n="reset">Restablecer</button>
+        </header>
+
+        <section class="site" aria-label="Pestaña actual">
+            <span id="siteHost" class="site__host">Esta pestaña</span>
+            <span id="siteState" class="site__state" data-tone="neutral">Comprobando</span>
+        </section>
+
+        <section class="control">
+            <div class="control__row">
+                <label class="control__label" for="volumeSlider" data-i18n="volumeLabel">Volumen de la pestaña</label>
+                <output id="volumeOutput" class="control__value" for="volumeSlider" aria-live="off">100%</output>
+            </div>
+            <input type="range" id="volumeSlider" min="0" max="600" step="10" value="100" aria-describedby="scaleHint">
+            <div class="control__scale" id="scaleHint" aria-hidden="true">
+                <span>0</span><span>100</span><span>300</span><span>600%</span>
+            </div>
+        </section>
+
+        <section class="presets" role="group" aria-labelledby="presetsLabel">
+            <span id="presetsLabel" class="presets__label" data-i18n="presetsLabel">Niveles rápidos</span>
+            <div class="presets__items">
+                <button class="preset" type="button" data-gain="100">100%</button>
+                <button class="preset" type="button" data-gain="150">150%</button>
+                <button class="preset" type="button" data-gain="200">200%</button>
+                <button class="preset" type="button" data-gain="300">300%</button>
+            </div>
+        </section>
+
+        <button id="pinButton" class="pin" type="button" aria-pressed="false" data-i18n="remember">Recordar este sitio</button>
+
+        <p id="statusMessage" class="status" role="status" aria-live="polite"></p>
+        <p class="hint" data-i18n="hint">Puedes bajar el volumen de una pestaña ruidosa o subirlo hasta 600 %.</p>
+
+        <section id="onboarding" class="onboarding" aria-labelledby="onbTitle" hidden>
+            <p id="onbStep" class="onboarding__step">Paso 1 de 3</p>
+            <h2 id="onbTitle" class="onboarding__title" data-i18n="onbTitle1">Controla el volumen de cada pestaña</h2>
+            <p id="onbBody" class="onboarding__body" data-i18n="onbBody1"></p>
+            <div class="onboarding__actions">
+                <button id="onbSkip" class="button button--text" type="button" data-i18n="onbSkip">Omitir</button>
+                <div class="onboarding__nav">
+                    <button id="onbNext" class="button button--primary" type="button" data-i18n="onbNext">Siguiente</button>
+                </div>
+            </div>
+        </section>
+    </main>
     <script src="index.js"></script>
 </body>
 </html>
