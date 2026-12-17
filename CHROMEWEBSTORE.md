@@ -93,7 +93,7 @@ No hay servicios de analítica ni tráfico de red desde la extensión. `chrome.s
 
 `https://andresgf95.github.io/extension-volumen/`
 
-Contenido en `docs/index.html`. Coincide con la declaración de esta ficha. Verificar que la URL responda antes de enviar (depende de que GitHub Pages esté activado en el repo).
+Contenido en `docs/index.html`. Coincide con la declaración de esta ficha. **Verificado: GitHub Pages activado desde `/docs` en `main`, build `built` y HTTP 200.**
 
 ## Distribution
 
