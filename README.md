@@ -28,4 +28,4 @@ npm run test:e2e # Chrome real: audio, estados y popup (requiere playwright inst
 npm run build   # genera releases/volume-amplifier-v<versión>.zip
 ```
 
-Fuentes principales: `index.js` (popup), `content.js` (motor de audio), `background.js` (estado, atajos y sitios), `_locales/` (textos). La ficha y los datos de publicación están en `CHROMEWEBSTORE.md`.
+Fuentes principales: `index.js` (popup), `content.js` (motor de audio), `background.js` (estado, atajos y sitios), `_locales/` (textos). La ficha y los datos de publicación están en `CHROMEWEBSTORE.md`; los textos listos para pegar en el dashboard, en `store-assets/COPY.md`. Los recursos gráficos se regeneran con `npm run screenshots -- es` y `npm run screenshots -- en`.

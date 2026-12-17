@@ -12,7 +12,8 @@ import { join, dirname } from 'node:path';
 import { fileURLToPath } from 'node:url';
 
 const root = join(dirname(fileURLToPath(import.meta.url)), '..');
-const outDir = join(root, 'store-assets');
+const locale = process.argv[2] === 'en' ? 'en' : 'es';
+const outDir = join(root, 'store-assets', locale);
 mkdirSync(outDir, { recursive: true });
 
 const wav = (() => {
@@ -30,7 +31,10 @@ const wav = (() => {
     return buffer;
 })();
 
-const demoHtml = (port) => `<!doctype html><html lang="es"><head><meta charset="utf-8">
+const demoTitle = locale === 'en' ? 'Example video with quiet audio' : 'Vídeo de ejemplo con volumen bajo';
+const demoSubtitle = locale === 'en' ? 'Turn this tab up or down with Fader.' : 'Sube o baja el audio de esta pestaña con Fader.';
+
+const demoHtml = () => `<!doctype html><html lang="${locale}"><head><meta charset="utf-8">
 <style>
   * { box-sizing: border-box; }
   body { margin:0; background:#0b1020; color:#e8eefc; font-family:Inter,system-ui,sans-serif; }
@@ -48,8 +52,8 @@ const demoHtml = (port) => `<!doctype html><html lang="es"><head><meta charset="
 </style></head><body>
 <header><div class="logo">demo<span>video</span></div></header>
 <div class="player"><div class="play">▶</div></div>
-<div class="info"><h1>Vídeo de ejemplo con volumen bajo</h1>
-<p>Sube o baja el audio de esta pestaña con Fader.</p></div>
+<div class="info"><h1>${demoTitle}</h1>
+<p>${demoSubtitle}</p></div>
 <audio src="/tone.wav" preload="metadata"></audio>
 </body></html>`;
 
@@ -64,7 +68,7 @@ const server = createServer((request, response) => {
         response.end(readFileSync(join(outDir, 'poster.png')));
     } else {
         response.writeHead(200, { 'Content-Type': 'text/html; charset=utf-8' });
-        response.end(demoHtml(server.address().port));
+        response.end(demoHtml());
     }
 });
 await new Promise((resolve) => server.listen(0, '127.0.0.1', resolve));
@@ -78,8 +82,10 @@ for (const file of ['manifest.json', 'index.html', 'styles.css', 'index.js', 'co
     cpSync(join(root, file), join(extensionDir, file));
 }
 cpSync(join(root, 'icons'), join(extensionDir, 'icons'), { recursive: true });
-cpSync(join(root, '_locales'), join(extensionDir, '_locales'), { recursive: true });
+mkdirSync(join(extensionDir, '_locales', locale), { recursive: true });
+cpSync(join(root, '_locales', locale), join(extensionDir, '_locales', locale), { recursive: true });
 const manifest = JSON.parse(readFileSync(join(extensionDir, 'manifest.json'), 'utf8'));
+manifest.default_locale = locale;
 manifest.host_permissions = [`http://127.0.0.1:${port}/*`, `http://localhost:${port}/*`];
 writeFileSync(join(extensionDir, 'manifest.json'), JSON.stringify(manifest, null, 2));
 
@@ -87,12 +93,14 @@ const profileDir = mkdtempSync(join(tmpdir(), 'fader-profile-'));
 const context = await chromium.launchPersistentContext(profileDir, {
     channel: 'chromium',
     headless: true,
+    locale: locale === 'en' ? 'en-US' : 'es-ES',
     viewport: { width: 1280, height: 800 },
     args: [
         `--disable-extensions-except=${extensionDir}`,
         `--load-extension=${extensionDir}`,
         '--no-sandbox',
-        '--autoplay-policy=no-user-gesture-required'
+        '--autoplay-policy=no-user-gesture-required',
+        ...(locale === 'en' ? ['--lang=en-US', '--accept-lang=en-US'] : [])
     ]
 });
 
