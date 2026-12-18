@@ -82,8 +82,15 @@ for (const file of ['manifest.json', 'index.html', 'styles.css', 'index.js', 'co
     cpSync(join(root, file), join(extensionDir, file));
 }
 cpSync(join(root, 'icons'), join(extensionDir, 'icons'), { recursive: true });
+cpSync(join(root, 'vendor'), join(extensionDir, 'vendor'), { recursive: true });
 mkdirSync(join(extensionDir, '_locales', locale), { recursive: true });
 cpSync(join(root, '_locales', locale), join(extensionDir, '_locales', locale), { recursive: true });
+// Evita llamadas de red a ExtensionPay durante la generación de capturas.
+const backgroundPath = join(extensionDir, 'background.js');
+writeFileSync(backgroundPath, readFileSync(backgroundPath, 'utf8').replace(
+    /const EXTPAY_ID = '[^']+';/,
+    "const EXTPAY_ID = 'fader-volume-booster';"
+));
 const manifest = JSON.parse(readFileSync(join(extensionDir, 'manifest.json'), 'utf8'));
 manifest.default_locale = locale;
 manifest.host_permissions = [`http://127.0.0.1:${port}/*`, `http://localhost:${port}/*`];
@@ -166,7 +173,7 @@ try {
         await popup.locator('.app').screenshot({ path: popupPath });
 
         execFileSync('magick', [bgPath, popupPath, '-geometry', '+880+64', '-composite', join(outDir, scenario.name)]);
-        console.log(`Generado store-assets/${scenario.name}`);
+        console.log(`Generado store-assets/${locale}/${scenario.name}`);
         await popup.close();
         await demo.close();
     }

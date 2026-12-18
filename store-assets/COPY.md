@@ -108,7 +108,7 @@ Fader guarda el último nivel de volumen y, solo si tú lo decides, los sitios d
 Estos permisos solo se piden al pulsar «Recordar este sitio». Chrome solicita acceso exclusivamente a ese dominio para que Fader aplique tu nivel automáticamente en futuras visitas sin que tengas que abrir la ventana. No se accede a otros sitios y la extensión funciona igual sin concederlos.
 ```
 
-**Uso de datos**: marcar solo ☑ **Historial de páginas web**. Texto para el formulario: «Solo las direcciones de los sitios que el usuario guarda explícitamente; se sincronizan con su cuenta de Google para aplicar el volumen en futuras visitas. No se guardan títulos ni horas de visita.». Mantener las tres certificaciones marcadas. No marcar identificación personal, salud, finanzas, autenticación, comunicaciones, ubicación, actividad del usuario ni contenido del sitio.
+**Uso de datos**: marcar ☑ **Historial de páginas web** y ☑ **Información de identificación personal** (correo electrónico de Fader Pro). Texto para el formulario: «Solo las direcciones de los sitios que el usuario guarda explícitamente; se sincronizan con su cuenta de Google para aplicar el volumen en futuras visitas. Si compra Fader Pro, ExtensionPay guarda el correo de la licencia en el almacenamiento sincronizado para restaurarla. No se guardan títulos ni horas de visita; la extensión no ve los datos de la tarjeta ni pide la ubicación para impuestos.». Mantener las tres certificaciones marcadas. No marcar salud, finanzas, autenticación, comunicaciones, ubicación, actividad del usuario ni contenido del sitio.
 
 **URL de la política de privacidad** (sustituir la actual de Netlify, que aún dice «Volume Amplifier»):
 
@@ -124,7 +124,7 @@ https://andresgf95.github.io/extension-volumen/
 
 ## Distribución y métricas
 
-- **Pagos**: v2.0.0 se envió como «Por 0 €». Para la **v2.1.0** (Fader Pro) marcar «Contiene compras en la aplicación». El cobro ya está configurado en ExtensionPay con un plan único de **3,99 €** y Stripe Tax activado; el botón «Ver planes» abre esa página.
+- **Pagos**: v2.0.0 se envió como «Por 0 €». Para la **v2.1.0** (Fader Pro) marcar «Contiene compras en la aplicación». El cobro ya está configurado en ExtensionPay con un plan único de **3,99 €** de pago único y Stripe Tax desactivado; el botón «Ver planes» abre esa página. No se pide la ubicación del comprador para calcular impuestos.
 - **Visibilidad**: Público.
 - **Regiones**: Todas (clave para el plan de localización: es, en y próximos pt-BR/hi/id).
 - **Google Analytics**: mantener activado para medir impresiones → instalaciones. Es analítica de la ficha, no de la extensión; no contradice la política de privacidad.

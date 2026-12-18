@@ -36,7 +36,7 @@ La versión gratuita llega a 300 % y 3 sitios recordados. Fader Pro añade hasta
 
 1. Extensión registrada en [ExtensionPay](https://extensionpay.com) con el ID real ya puesto en `background.js` (`EXTPAY_ID`). El pago se abre desde el botón «Ver planes».
 2. Plan único creado en ExtensionPay: 399 céntimos en EUR, intervalo `once`, sin nickname. No es necesario crear más planes.
-3. Stripe conectado con cargos activados y **Stripe Tax activado** en los ajustes de ExtensionPay.
+3. Stripe conectado con cargos activados; **Stripe Tax se mantiene desactivado**. La extensión no pide la ubicación del comprador para calcular impuestos.
 4. En Chrome no hacen falta `host_permissions`: la API de ExtensionPay permite CORS y ExtPay solo necesita el permiso `storage`. Para Firefox, si se añade soporte, habría que dar acceso a `https://extensionpay.com/*`.
 
 Antes de subir la versión a la tienda, marcar «Contiene compras en la aplicación» y declarar el correo electrónico en el formulario de uso de datos. Los textos listos están en `CHROMEWEBSTORE.md` y `store-assets/COPY.md`.

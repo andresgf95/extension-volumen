@@ -78,7 +78,7 @@ No se solicita el permiso `tabs`. El atajo Alt+M actúa únicamente sobre la pes
 
 ### Data Collection
 
-**Does the extension collect user data?** Guarda preferencias de volumen y, solo si el usuario lo pide, las direcciones de los sitios recordados.
+**Does the extension collect user data?** Guarda preferencias de volumen, sitios recordados si el usuario lo pide y, solo si compra Fader Pro, el correo asociado a la licencia.
 
 | Data Type | Collected? | Transmitted Off-Device? | Purpose | Shared with Third Parties? |
 |-----------|-----------|------------------------|---------|---------------------------|
@@ -86,9 +86,10 @@ No se solicita el permiso `tabs`. El atajo Alt+M actúa únicamente sobre la pes
 | User preferences | Nivel de volumen | Sí, `chrome.storage.sync` | Recuperar el nivel en cada sitio y dispositivo | No |
 | User activity | Contadores locales (aperturas/fallos) | No | Medir fiabilidad; permanecen en el dispositivo | No |
 | Website content | No | No | — | No |
-| PII / Health / Financial / Auth / Communications / Location | No | No | — | No |
+| Personal information (email) | Solo si se compra Fader Pro | Sí, `chrome.storage.sync` y el pago en ExtensionPay/Stripe | Activar y restaurar la licencia Pro | Sí, con ExtensionPay/Stripe para procesar la compra |
+| Health / Financial / Auth / Communications / Location | No | No | — | No |
 
-En el formulario CWS: marcar **solo** «Historial de páginas web» y mantener las tres certificaciones. No marcar «Actividad del usuario» (no hay clics, ratón, desplazamiento ni pulsaciones) ni «Contenido del sitio web».
+En el formulario CWS: marcar «Historial de páginas web» e **«Información de identificación personal» (correo electrónico)**, y mantener las tres certificaciones. No marcar «Actividad del usuario», «Contenido del sitio web», «Salud», «Datos financieros», «Autenticación», «Comunicaciones» ni «Ubicación». La extensión no ve los datos de la tarjeta: los gestiona Stripe. Stripe Tax está desactivado, así que no se pide la ubicación para impuestos.
 
 ### Data Use Certification
 
@@ -106,7 +107,7 @@ Contenido en `docs/index.html`, verificado HTTP 200 con Pages activo desde `/doc
 
 ## Distribution
 
-**Payments**: v2.0.0 se envió como `Por 0 €`. Para **v2.1.0** (Fader Pro) marcar `Contiene compras en la aplicación`. El cobro ya está configurado: `EXTPAY_ID` apunta a la extensión registrada, con un plan único de **3,99 €** (pago único) y Stripe Tax activado. No se usan los pagos de Chrome Web Store; la compra se hace en ExtensionPay/Stripe.
+**Payments**: v2.0.0 se envió como `Por 0 €`. Para **v2.1.0** (Fader Pro) marcar `Contiene compras en la aplicación`. El cobro ya está configurado: `EXTPAY_ID` apunta a la extensión registrada, con un plan único de **3,99 €** (pago único). Stripe Tax está desactivado: no se pide la ubicación del comprador para calcular impuestos. No se usan los pagos de Chrome Web Store; la compra se hace en ExtensionPay/Stripe.
 **Visibility**: Público.
 **Regions**: Todas.
 
@@ -161,7 +162,7 @@ Las funciones gratuitas no necesitan cuenta ni acceso a servicios de terceros.
 
 - El cobro está configurado con ExtensionPay: ID real en `background.js`, plan único de 3,99 € y Stripe con cargos activados. La extensión no procesa tarjetas: solo consulta el estado de licencia y abre la página de pago.
 - En el formulario de uso de datos marcar **Información de identificación personal** (correo electrónico). La librería ExtPay guarda el correo y el estado de licencia en `chrome.storage.sync`; la política de privacidad lo explica.
-- Stripe Tax está activado: el checkout puede pedir la ubicación del comprador para calcular impuestos. Ese dato lo recoge Stripe en su página, no la extensión.
+- Stripe Tax NO está activado: la extensión no pide la ubicación del comprador ni calcula impuestos. Stripe recoge el correo y los datos de pago necesarios para la compra; la extensión no tiene acceso a los datos de la tarjeta.
 - No se solicitan permisos nuevos: ExtPay solo necesita `storage` y la API permite CORS. No hay `host_permissions` obligatorios.
 
 ### Known Issues / Limitations
