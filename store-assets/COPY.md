@@ -124,7 +124,7 @@ https://andresgf95.github.io/extension-volumen/
 
 ## Distribución y métricas
 
-- **Pagos**: v2.0.0 se envió como «Por 0 €». Para la **v2.1.0** (Fader Pro) hay que marcar «Contiene compras en la aplicación» y configurar `EXTPAY_ID` antes de enviar; de lo contrario el botón «Ver planes» no abre nada.
+- **Pagos**: v2.0.0 se envió como «Por 0 €». Para la **v2.1.0** (Fader Pro) marcar «Contiene compras en la aplicación». El cobro ya está configurado en ExtensionPay con un plan único de **3,99 €** y Stripe Tax activado; el botón «Ver planes» abre esa página.
 - **Visibilidad**: Público.
 - **Regiones**: Todas (clave para el plan de localización: es, en y próximos pt-BR/hi/id).
 - **Google Analytics**: mantener activado para medir impresiones → instalaciones. Es analítica de la ficha, no de la extensión; no contradice la política de privacidad.

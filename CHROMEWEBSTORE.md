@@ -102,11 +102,11 @@ En el formulario CWS: marcar **solo** «Historial de páginas web» y mantener l
 
 `https://andresgf95.github.io/extension-volumen/`
 
-Contenido en `docs/index.html`, verificado HTTP 200 con Pages activo desde `/docs`. **Sustituir la URL anterior de Netlify**: ese documento aún dice «Volume Amplifier» y no menciona los sitios recordados ni la sincronización.
+Contenido en `docs/index.html`, verificado HTTP 200 con Pages activo desde `/docs`. Sustituida la antigua URL de Netlify; la página nueva ya no dice «Volume Amplifier» e incluye sitios recordados, sincronización y Fader Pro.
 
 ## Distribution
 
-**Payments**: v2.0.0 se envió como `Por 0 €`. Para **v2.1.0** (Fader Pro) marcar `Contiene compras en la aplicación`. Requiere configurar `EXTPAY_ID` en `background.js` con el ID real de ExtensionPay; con el valor de ejemplo la extensión sigue siendo gratuita y el botón de planes no abre pago.
+**Payments**: v2.0.0 se envió como `Por 0 €`. Para **v2.1.0** (Fader Pro) marcar `Contiene compras en la aplicación`. El cobro ya está configurado: `EXTPAY_ID` apunta a la extensión registrada, con un plan único de **3,99 €** (pago único) y Stripe Tax activado. No se usan los pagos de Chrome Web Store; la compra se hace en ExtensionPay/Stripe.
 **Visibility**: Público.
 **Regions**: Todas.
 
@@ -133,14 +133,16 @@ Contenido en `docs/index.html`, verificado HTTP 200 con Pages activo desde `/doc
 4. Probar los niveles rápidos, «Restablecer» y el atajo Alt+M.
 5. Pulsar «Recordar este sitio»: Chrome debe pedir acceso solo a ese dominio; al volver a abrir el sitio el nivel se reaplica.
 6. En una página con audio protegido o servido desde otro dominio, comprobar que aparece el aviso y que el audio original no se silencia.
-No se necesita cuenta de usuario ni acceso a servicios de terceros.
+7. Opcional (Fader Pro): pulsar «Ver planes» debe abrir la página de ExtensionPay con el plan de 3,99 €. Solo en modo test de ExtensionPay, introducir la contraseña de la cuenta y pagar con una tarjeta de prueba de Stripe; al volver a abrir el popup debe mostrar «Fader Pro activo».
+
+Las funciones gratuitas no necesitan cuenta ni acceso a servicios de terceros.
 ```
 
 ## Version History
 
 | Version | Date | Changes | Status |
 |---------|------|---------|--------|
-| 2.1.0 | 2026-12-17 | Fader Pro: limitador con soft clip, ecualizador de 3 bandas, hasta 600 % y sitios ilimitados para licenciados; gratuito limitado a 300 % y 3 sitios; integración de licencias ExtensionPay. | Draft — requiere `EXTPAY_ID` |
+| 2.1.0 | 2026-12-17 | Fader Pro: limitador con soft clip, ecualizador de 3 bandas, hasta 600 % y sitios ilimitados para licenciados; gratuito limitado a 300 % y 3 sitios; licencias ExtensionPay con plan único de 3,99 €. | Lista para enviar |
 | 2.0.0 | 2026-12-17 | Rebranding a Fader; iconos nuevos; interfaz es/en; niveles rápidos; onboarding; volumen por sitio con permiso opcional; ficha y assets optimizados. | Draft |
 | 1.2.0 | 2026-12-17 | Interfaz rediseñada, rango 0–600 %, avisos de audio bloqueado, atajo Alt+M. | Draft (no enviada) |
 | 1.1.0 | 2026-04-14 | Persistencia por pestaña y limpieza al cerrar. | Published |
@@ -157,9 +159,10 @@ No se necesita cuenta de usuario ni acceso a servicios de terceros.
 
 ### Dependencia de pagos (v2.1.0)
 
-- Las funciones Pro se entregan con el código, pero el cobro está inactivo hasta sustituir `EXTPAY_ID` por el ID registrado en ExtensionPay.
-- Al activar el cobro, el formulario de uso de datos debe marcar **Información de identificación personal** (correo electrónico recogido por ExtensionPay/Stripe en el pago) y la política de privacidad ya incluye esta sección.
-- No se solicitan permisos nuevos mientras el ID sea el de ejemplo. Si ExtPay necesita acceso a `https://extensionpay.com/*`, añadirlo a `host_permissions` y justificarlo aquí antes de enviar.
+- El cobro está configurado con ExtensionPay: ID real en `background.js`, plan único de 3,99 € y Stripe con cargos activados. La extensión no procesa tarjetas: solo consulta el estado de licencia y abre la página de pago.
+- En el formulario de uso de datos marcar **Información de identificación personal** (correo electrónico). La librería ExtPay guarda el correo y el estado de licencia en `chrome.storage.sync`; la política de privacidad lo explica.
+- Stripe Tax está activado: el checkout puede pedir la ubicación del comprador para calcular impuestos. Ese dato lo recoge Stripe en su página, no la extensión.
+- No se solicitan permisos nuevos: ExtPay solo necesita `storage` y la API permite CORS. No hay `host_permissions` obligatorios.
 
 ### Known Issues / Limitations
 

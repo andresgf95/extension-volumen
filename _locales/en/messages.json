@@ -7,7 +7,7 @@
   "valueText": { "message": "{value} percent" },
   "proTitle": { "message": "Fader Pro" },
   "proUpsell": { "message": "Up to 600 %, limiter and 3-band equalizer." },
-  "proPrice": { "message": "$3.99 one-time" },
+  "proPrice": { "message": "€3.99 one-time" },
   "proButton": { "message": "See plans" },
   "proActive": { "message": "Fader Pro active" },
   "managePlan": { "message": "Manage plan" },

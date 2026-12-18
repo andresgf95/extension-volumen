@@ -7,7 +7,7 @@
   "valueText": { "message": "{value} por ciento" },
   "proTitle": { "message": "Fader Pro" },
   "proUpsell": { "message": "Hasta 600 %, limitador y ecualizador de 3 bandas." },
-  "proPrice": { "message": "$3,99 de pago único" },
+  "proPrice": { "message": "3,99 € de pago único" },
   "proButton": { "message": "Ver planes" },
   "proActive": { "message": "Fader Pro activo" },
   "managePlan": { "message": "Gestionar plan" },

@@ -111,6 +111,15 @@ function applyProUI() {
     }
     syncRangeUI(slider);
 
+    if (!isPro) {
+        limiterToggle.checked = false;
+        for (const band of ['low', 'mid', 'high']) {
+            eqSliders[band].value = 0;
+            eqOutputs[band].textContent = t('dbText', { value: 0 });
+            syncRangeUI(eqSliders[band]);
+        }
+    }
+
     advanced.hidden = !isPro;
     proSection.hidden = isPro;
     proButton.textContent = t(isPro ? 'managePlan' : 'proButton');
@@ -277,7 +286,9 @@ async function maybeShowOnboarding() {
 
 async function loadLicense() {
     try {
-        const response = await chrome.runtime.sendMessage({ type: 'fader:isPro' });
+        // Refresca al abrir el popup: el pago ocurre en otra pestaña y el caché
+        // del service worker podría todavía decir "no pagado".
+        const response = await chrome.runtime.sendMessage({ type: 'fader:refreshLicense' });
         isPro = !!(response && response.isPro);
     } catch (error) {
         isPro = false;
@@ -338,7 +349,10 @@ async function init() {
         console.warn('Fader: no se pudo leer el volumen guardado', error);
     }
 
-    if (!isPro) value = Math.min(value, FREE_MAX_GAIN);
+    if (!isPro) {
+        value = Math.min(value, FREE_MAX_GAIN);
+        settings = { limiter: false, eq: { low: 0, mid: 0, high: 0 } };
+    }
 
     try {
         await chrome.scripting.executeScript({

@@ -69,6 +69,16 @@ for (const file of ['manifest.json', 'index.html', 'styles.css', 'index.js', 'co
 }
 cpSync(join(root, 'icons'), join(extensionDir, 'icons'), { recursive: true });
 cpSync(join(root, '_locales'), join(extensionDir, '_locales'), { recursive: true });
+cpSync(join(root, 'vendor'), join(extensionDir, 'vendor'), { recursive: true });
+
+// Los tests siempre en modo gratuito y sin red: se sustituye el ID real por el
+// valor de ejemplo, que desactiva ExtPay en el service worker.
+const testBackground = readFileSync(join(extensionDir, 'background.js'), 'utf8').replace(
+    /const EXTPAY_ID = '[^']+';/,
+    "const EXTPAY_ID = 'fader-volume-booster';"
+);
+writeFileSync(join(extensionDir, 'background.js'), testBackground);
+
 const original = JSON.parse(readFileSync(join(extensionDir, 'manifest.json'), 'utf8'));
 original.host_permissions = [`http://127.0.0.1:${port}/*`, `http://localhost:${port}/*`];
 writeFileSync(join(extensionDir, 'manifest.json'), JSON.stringify(original, null, 2));
@@ -159,6 +169,38 @@ try {
     check(blocked.tabUrl?.startsWith('http://127.0.0.1'), 'la pestaña cross-origin está activa');
     check(blocked.status.reasons.cors >= 1, 'detecta audio cross-origin sin CORS');
     check(blocked.status.state === 'blocked', 'informa del bloqueo en vez de dejar silencio');
+
+    await worker.evaluate(async () => {
+        await chrome.storage.session.set({ tabVolumes: {} });
+        await chrome.storage.sync.set({
+            currentVolume: 600,
+            settings: { gain: 600, limiter: true, eq: { low: 6, mid: -3, high: 5 } }
+        });
+    });
+
+    const gatePage = await context.newPage();
+    await gatePage.goto(`http://127.0.0.1:${port}/`);
+    await gatePage.waitForSelector('audio', { state: 'attached' });
+    const freeGate = await worker.evaluate(async () => {
+        const [tab] = await chrome.tabs.query({ active: true, lastFocusedWindow: true });
+        await chrome.scripting.executeScript({ target: { tabId: tab.id }, files: ['content.js'] });
+        let status;
+        for (let attempt = 0; attempt < 40; attempt += 1) {
+            status = await chrome.tabs.sendMessage(tab.id, { type: 'fader:get' });
+            if (status.settings.gain !== 100) break;
+            await new Promise((resolve) => setTimeout(resolve, 100));
+        }
+        return status;
+    });
+
+    check(freeGate.settings.gain === 300, 'limita a 300 % el volumen inicial sin licencia Pro');
+    check(
+        freeGate.settings.limiter === false
+            && freeGate.settings.eq.low === 0
+            && freeGate.settings.eq.mid === 0
+            && freeGate.settings.eq.high === 0,
+        'descarta limitador y ecualizador sin licencia Pro'
+    );
 
     const popup = await context.newPage();
     const errors = [];

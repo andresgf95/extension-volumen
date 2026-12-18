@@ -70,9 +70,15 @@ check(contentJs.includes('audioContext.resume()'), 'Falta reanudar el AudioConte
 check(contentJs.includes('createDynamicsCompressor'), 'Falta el limitador');
 check(contentJs.includes('createBiquadFilter'), 'Falta el ecualizador');
 check(contentJs.includes('createWaveShaper'), 'Falta el soft clip');
-check(popupJs.includes('fader:isPro'), 'El popup no consulta la licencia');
+check(popupJs.includes('fader:refreshLicense'), 'El popup no refresca la licencia al abrirse');
 check(html.includes('role="switch"'), 'Falta el interruptor accesible del limitador');
 check(backgroundJs.includes('importScripts(\'vendor/ExtPay.js\')'), 'El service worker no carga ExtPay');
+check(
+    /const EXTPAY_ID = 'httpschromewebstore[^']+';/.test(backgroundJs),
+    'Falta el ID real de ExtensionPay en background.js'
+);
+check(backgroundJs.includes('FREE_MAX_GAIN'), 'Falta el límite gratuito en el service worker');
+check(backgroundJs.includes('lastKnownPro'), 'No se conserva la última licencia conocida');
 
 const es = JSON.parse(read('_locales/es/messages.json'));
 const en = JSON.parse(read('_locales/en/messages.json'));
@@ -82,6 +88,8 @@ check(
     esKeys.length === enKeys.length && esKeys.every((key) => enKeys.includes(key)),
     'Los locales es/en no tienen las mismas claves'
 );
+check(es.proPrice.message.includes('€'), 'El precio en español debe estar en euros');
+check(en.proPrice.message.includes('€'), 'El precio en inglés debe estar en euros');
 
 const usedKeys = new Set([
     ...[...html.matchAll(/data-i18n="([^"]+)"/g)].map((match) => match[1]),

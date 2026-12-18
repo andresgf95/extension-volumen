@@ -30,14 +30,16 @@ npm run build   # genera releases/volume-amplifier-v<versión>.zip
 
 ## Fader Pro (fase 2)
 
-La versión gratuita llega a 300 % y 3 sitios recordados. Fader Pro añade hasta 600 %, limitador con soft clip y ecualizador de 3 bandas; precio previsto $3,99 de pago único.
+La versión gratuita llega a 300 % y 3 sitios recordados. Fader Pro añade hasta 600 %, limitador con soft clip y ecualizador de 3 bandas; **3,99 € de pago único**.
 
-**Antes de publicar la v2.1.0 hay que configurar el cobro:**
+**Cobro configurado (v2.1.0):**
 
-1. Registrar la extensión en [ExtensionPay](https://extensionpay.com) y crear un plan único de $3,99.
-2. Sustituir `EXTPAY_ID` en `background.js` por el ID real (el valor de ejemplo `fader-volume-booster` deja la extensión en modo gratuito y sin peticiones de red al servicio de pagos).
-3. Si el navegador bloquea la petición, añadir `https://extensionpay.com/*` a `host_permissions` y actualizar la justificación en `CHROMEWEBSTORE.md`.
-4. Actualizar la ficha a «Contiene compras en la aplicación» y marcar el dato de correo electrónico recogido por ExtensionPay en el formulario de uso de datos.
+1. Extensión registrada en [ExtensionPay](https://extensionpay.com) con el ID real ya puesto en `background.js` (`EXTPAY_ID`). El pago se abre desde el botón «Ver planes».
+2. Plan único creado en ExtensionPay: 399 céntimos en EUR, intervalo `once`, sin nickname. No es necesario crear más planes.
+3. Stripe conectado con cargos activados y **Stripe Tax activado** en los ajustes de ExtensionPay.
+4. En Chrome no hacen falta `host_permissions`: la API de ExtensionPay permite CORS y ExtPay solo necesita el permiso `storage`. Para Firefox, si se añade soporte, habría que dar acceso a `https://extensionpay.com/*`.
+
+Antes de subir la versión a la tienda, marcar «Contiene compras en la aplicación» y declarar el correo electrónico en el formulario de uso de datos. Los textos listos están en `CHROMEWEBSTORE.md` y `store-assets/COPY.md`.
 
 `vendor/ExtPay.js` es la librería oficial (LGPL-3.0; licencia en `vendor/LICENSE.ExtPay`), incluida localmente para cumplir la prohibición de código remoto de Manifest V3.
 
